@@ -1,0 +1,33 @@
+package com.example.crocanti_chiken_s5.data.local
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ProductoDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertarProducto(producto: Producto): Long
+
+    @Update
+    suspend fun actualizarProducto(producto: Producto)
+
+    @Delete
+    suspend fun eliminarProducto(producto: Producto)
+
+    @Query("SELECT * FROM productos ORDER BY id DESC")
+    fun obtenerTodos(): Flow<List<Producto>>
+
+    @Query("SELECT * FROM productos WHERE categoria = :categoria ORDER BY id DESC")
+    fun obtenerPorCategoria(categoria: String): Flow<List<Producto>>
+
+    @Query("SELECT * FROM productos WHERE id = :id LIMIT 1")
+    suspend fun obtenerPorId(id: Int): Producto?
+
+    @Query("UPDATE productos SET disponible = :disponible WHERE id = :id")
+    suspend fun cambiarDisponibilidad(id: Int, disponible: Boolean)
+}
