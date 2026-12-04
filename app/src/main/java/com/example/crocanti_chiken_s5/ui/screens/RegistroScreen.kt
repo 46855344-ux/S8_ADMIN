@@ -33,6 +33,7 @@ fun RegistroScreen(
     var nombre by remember { mutableStateOf("") }
     var correo by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
+    var codigoInvitacion by remember { mutableStateOf("") }
 
     val uiState = viewModel.uiState
     val focusManager = LocalFocusManager.current
@@ -48,7 +49,7 @@ fun RegistroScreen(
     val registrar = {
         keyboardController?.hide()
         focusManager.clearFocus()
-        viewModel.registrar(nombre, correo, clave, "administrador")
+        viewModel.registrar(nombre, correo, clave, "administrador", codigoInvitacion)
     }
 
     Column(
@@ -77,73 +78,129 @@ fun RegistroScreen(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Text(
+            "Crea una cuenta de administrador con el código de invitación.",
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        Spacer(modifier = Modifier.height(40.dp))
 
         Text("Registro Administrador", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         InputField(
             value = nombre,
-            onValueChange = { nombre = it },
+            onValueChange = {
+                nombre = it
+                if (uiState is AuthUiState.Error) viewModel.resetState()
+            },
             label = "Nombre completo",
             modifier = Modifier.fillMaxWidth(),
-            imeAction = ImeAction.None
+            enabled = uiState !is AuthUiState.Loading,
+            imeAction = ImeAction.Next
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         InputField(
             value = correo,
-            onValueChange = { correo = it },
+            onValueChange = {
+                correo = it
+                if (uiState is AuthUiState.Error) viewModel.resetState()
+            },
             label = "Correo electrónico",
             modifier = Modifier.fillMaxWidth(),
+            enabled = uiState !is AuthUiState.Loading,
             keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.None
+            imeAction = ImeAction.Next
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         InputField(
             value = clave,
-            onValueChange = { clave = it },
-            label = "Contraseña (mín. 6 caracteres)",
+            onValueChange = {
+                clave = it
+                if (uiState is AuthUiState.Error) viewModel.resetState()
+            },
+            label = "Contraseña",
             modifier = Modifier.fillMaxWidth(),
             isPassword = true,
-            imeAction = ImeAction.None
+            enabled = uiState !is AuthUiState.Loading,
+            imeAction = ImeAction.Next
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+
+        InputField(
+            value = codigoInvitacion,
+            onValueChange = {
+                codigoInvitacion = it
+                if (uiState is AuthUiState.Error) viewModel.resetState()
+            },
+            label = "Código de invitación de administrador",
+            modifier = Modifier.fillMaxWidth(),
+            enabled = uiState !is AuthUiState.Loading,
+            imeAction = ImeAction.Done
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = "Solicita el código al administrador del sistema. Sin él no se puede crear una cuenta administrativa.",
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
 
         Button(
             onClick = registrar,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures { registrar() }
-                },
+                .height(52.dp),
             shape = RoundedCornerShape(28.dp),
-            enabled = nombre.isNotBlank() &&
+            enabled = uiState !is AuthUiState.Loading &&
+                    nombre.isNotBlank() &&
                     correo.isNotBlank() &&
-                    clave.length >= 6
+                    clave.length >= 6 &&
+                    codigoInvitacion.isNotBlank()
         ) {
-            Text("Registrarme", fontSize = 18.sp)
+            if (uiState is AuthUiState.Loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.5.dp
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text("Creando cuenta...", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            } else {
+                Text("Registrarme", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(onClick = onVolverLogin) {
+        TextButton(onClick = onVolverLogin, enabled = uiState !is AuthUiState.Loading) {
             Text("Ya tengo cuenta, iniciar sesión", color = MaterialTheme.colorScheme.primary)
         }
 
         if (uiState is AuthUiState.Error) {
             Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                uiState.message,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = uiState.message,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(50.dp))

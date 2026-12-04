@@ -14,5 +14,6 @@ data class Producto(
     val imagenEmoji: String = "🍗",
     val imagenUrl: String? = null,
     val disponible: Boolean = true,
-    val enPromocion: Boolean = false
+    val enPromocion: Boolean = false,
+    val idRemoto: Int? = null
 )

@@ -124,7 +124,10 @@ fun LoginScreen(
 
             InputField(
                 value = correo,
-                onValueChange = { correo = it },
+                onValueChange = {
+                    correo = it
+                    if (uiState is AuthUiState.Error) viewModel.resetState()
+                },
                 label = "Correo electrónico",
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !isLoading,
@@ -136,12 +139,24 @@ fun LoginScreen(
 
             InputField(
                 value = clave,
-                onValueChange = { clave = it },
+                onValueChange = {
+                    clave = it
+                    if (uiState is AuthUiState.Error) viewModel.resetState()
+                },
                 label = "Contraseña (mínimo 6 caracteres)",
                 modifier = Modifier.fillMaxWidth(),
                 isPassword = true,
                 enabled = !isLoading,
                 imeAction = ImeAction.Done
+            )
+
+            Text(
+                text = "Acceso para dueño, cajero y cocina.",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, top = 4.dp)
             )
 
             Spacer(modifier = Modifier.height(32.dp))

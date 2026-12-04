@@ -7,5 +7,6 @@ data class PromocionUiState(
     val promociones: List<Promocion> = emptyList(),
     val productos: List<Producto> = emptyList(),
     val mensaje: String? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val guardadoExitoso: Boolean = false
 )

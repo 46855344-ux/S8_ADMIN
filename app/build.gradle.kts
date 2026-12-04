@@ -4,6 +4,15 @@ plugins {
     id("com.google.devtools.ksp") version "2.2.10-2.0.2"
 }
 
+// URL del backend. Por defecto loopback + adb reverse.
+// Variante LAN: gradlew assembleDebug -PbaseUrl=http://192.168.18.27:3000/
+val baseUrl = (project.findProperty("baseUrl") as String?) ?: "https://crocanti-ml-eta-pbi-api-backend.onrender.com/"
+// Solo se considera red local cuando la URL es HTTP y no es loopback.
+// Render usa HTTPS público: no debe pedir ACCESS_LOCAL_NETWORK.
+val usaRedLocal = baseUrl.startsWith("http://", ignoreCase = true) &&
+    !baseUrl.contains("127.0.0.1") &&
+    !baseUrl.contains("localhost")
+
 android {
     namespace = "com.example.crocanti_chiken_s5"
     compileSdk = 37
@@ -16,6 +25,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
+        buildConfigField("boolean", "RED_LOCAL", usaRedLocal.toString())
     }
 
     buildTypes {
@@ -33,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

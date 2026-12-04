@@ -29,6 +29,18 @@ interface ProductoDao {
     @Query("SELECT * FROM productos WHERE id = :id LIMIT 1")
     suspend fun obtenerPorId(id: Int): Producto?
 
+    @Query("SELECT * FROM productos WHERE idRemoto = :idRemoto LIMIT 1")
+    suspend fun obtenerPorIdRemoto(idRemoto: Int): Producto?
+
+    @Query("SELECT * FROM productos ORDER BY id ASC")
+    suspend fun obtenerTodosLista(): List<Producto>
+
+    @Query("SELECT * FROM productos WHERE lower(trim(nombre)) = lower(trim(:nombre)) LIMIT 1")
+    suspend fun obtenerPorNombre(nombre: String): Producto?
+
+    @Query("UPDATE productos SET idRemoto = :idRemoto WHERE id = :id")
+    suspend fun actualizarIdRemoto(id: Int, idRemoto: Int)
+
     @Query("UPDATE productos SET disponible = :disponible WHERE id = :id")
     suspend fun cambiarDisponibilidad(id: Int, disponible: Boolean)
 }

@@ -5,22 +5,28 @@ import com.example.crocanti_chiken_s5.data.remote.dto.PromocionDto
 
 object PromocionMapper {
 
-    fun toDto(entity: Promocion, uuidOperation: String? = null): PromocionDto {
+    fun toDto(
+        entity: Promocion,
+        uuidOperation: String? = null,
+        productoIdRemoto: Int? = null
+    ): PromocionDto {
         return PromocionDto(
-            id = entity.id,
+            id = entity.idRemoto ?: 0,
             productoId = entity.productoId,
             descuentoPorcentaje = entity.descuentoPorcentaje,
             activa = entity.activa,
-            uuidOperation = uuidOperation
+            uuidOperation = uuidOperation,
+            productoIdRemoto = productoIdRemoto
         )
     }
 
-    fun toEntity(dto: PromocionDto): Promocion {
+    fun toEntity(dto: PromocionDto, productoIdLocal: Int = dto.productoId): Promocion {
         return Promocion(
             id = dto.id,
-            productoId = dto.productoId,
+            productoId = productoIdLocal,
             descuentoPorcentaje = dto.descuentoPorcentaje,
-            activa = dto.activa
+            activa = dto.activa,
+            idRemoto = dto.id
         )
     }
 }

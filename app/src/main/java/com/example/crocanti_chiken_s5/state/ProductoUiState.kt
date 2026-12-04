@@ -6,5 +6,6 @@ data class ProductoUiState(
     val productos: List<Producto> = emptyList(),
     val productoSeleccionado: Producto? = null,
     val mensaje: String? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val guardadoExitoso: Boolean = false
 )

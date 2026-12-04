@@ -50,9 +50,18 @@ fun FormPromocionScreen(
         viewModel.crearPromocion(productoIdSeleccionado, descuento)
     }
 
-    LaunchedEffect(uiState.mensaje) {
-        val mensaje = uiState.mensaje
-        if (mensaje != null && !mensaje.contains("0") && !mensaje.contains("entre")) {
+    LaunchedEffect(Unit) {
+        viewModel.limpiarMensaje()
+    }
+
+    LaunchedEffect(uiState.productos) {
+        if (productoIdSeleccionado == 0 && uiState.productos.isNotEmpty()) {
+            productoIdSeleccionado = uiState.productos.first().id
+        }
+    }
+
+    LaunchedEffect(uiState.guardadoExitoso) {
+        if (uiState.guardadoExitoso) {
             onBackClick()
         }
     }
@@ -180,6 +189,13 @@ fun FormPromocionScreen(
                 imeAction = ImeAction.Done
             )
 
+            Text(
+                text = "El descuento debe estar entre 1% y 100%.",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
 
             // Mensaje de error
@@ -200,7 +216,8 @@ fun FormPromocionScreen(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(28.dp),
-                enabled = productoIdSeleccionado > 0 && descuentoText.isNotBlank()
+                enabled = productoIdSeleccionado > 0 &&
+                    (descuentoText.toDoubleOrNull() ?: 0.0) in 0.01..100.0
             ) {
                 Text("Crear Promoción", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }

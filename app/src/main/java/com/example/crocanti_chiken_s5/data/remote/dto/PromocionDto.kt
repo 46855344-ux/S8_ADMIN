@@ -5,5 +5,6 @@ data class PromocionDto(
     val productoId: Int,
     val descuentoPorcentaje: Double,
     val activa: Boolean = true,
-    val uuidOperation: String? = null
+    val uuidOperation: String? = null,
+    val productoIdRemoto: Int? = null
 )

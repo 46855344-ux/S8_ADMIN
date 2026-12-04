@@ -7,7 +7,7 @@ object ProductoMapper {
 
     fun toDto(entity: Producto, uuidOperation: String? = null): ProductoDto {
         return ProductoDto(
-            id = entity.id,
+            id = entity.idRemoto ?: 0,
             nombre = entity.nombre,
             categoria = entity.categoria,
             precio = entity.precio,
@@ -30,7 +30,8 @@ object ProductoMapper {
             imagenEmoji = dto.imagenEmoji,
             imagenUrl = dto.imagenUrl,
             disponible = dto.disponible,
-            enPromocion = dto.enPromocion
+            enPromocion = dto.enPromocion,
+            idRemoto = dto.id
         )
     }
 }

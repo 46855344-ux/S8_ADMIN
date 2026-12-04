@@ -87,9 +87,13 @@ fun FormProductoScreen(
         )
     }
 
-    LaunchedEffect(uiState.mensaje) {
-        val mensaje = uiState.mensaje
-        if (mensaje != null && !mensaje.contains("0")) {
+    LaunchedEffect(Unit) {
+        // Al entrar al formulario se limpian mensajes de una edición anterior.
+        viewModel.limpiarMensaje()
+    }
+
+    LaunchedEffect(uiState.guardadoExitoso) {
+        if (uiState.guardadoExitoso) {
             onBackClick()
         }
     }
@@ -246,7 +250,9 @@ fun FormProductoScreen(
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(28.dp),
-                    enabled = nombre.isNotBlank() && precioText.isNotBlank()
+                    enabled = nombre.isNotBlank() &&
+                        precioText.isNotBlank() &&
+                        (precioText.toDoubleOrNull() ?: 0.0) > 0
                 ) {
                     Text(
                         text = if (productoEditar != null) "Guardar Cambios" else "Crear Producto",
@@ -431,6 +437,13 @@ private fun CamposFormularioProducto(
             modifier = Modifier.fillMaxWidth(),
             keyboardType = KeyboardType.Decimal,
             imeAction = ImeAction.Next
+        )
+
+        Text(
+            text = "Ingresa un precio mayor a 0 para poder guardar.",
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp)
         )
 
         Spacer(modifier = Modifier.height(14.dp))

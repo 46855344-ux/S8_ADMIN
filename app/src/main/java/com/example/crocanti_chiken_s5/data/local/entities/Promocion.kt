@@ -20,5 +20,6 @@ data class Promocion(
     val id: Int = 0,
     val productoId: Int,
     val descuentoPorcentaje: Double,
-    val activa: Boolean = true
+    val activa: Boolean = true,
+    val idRemoto: Int? = null
 )

@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.crocanti_chiken_s5.data.local.entities.OperacionPendienteEntity
 import com.example.crocanti_chiken_s5.data.local.entities.SyncMetadataEntity
+import com.example.crocanti_chiken_s5.data.repository.AuthRepository
 import com.example.crocanti_chiken_s5.data.repository.SyncRepository
 import com.example.crocanti_chiken_s5.util.ConnectivityObserver
 import com.example.crocanti_chiken_s5.util.NetworkConnectivityObserver
@@ -26,6 +27,7 @@ data class SyncUiState(
 
 class SyncViewModel(
     private val syncRepository: SyncRepository,
+    private val authRepository: AuthRepository,
     context: Context
 ) : ViewModel() {
 
@@ -78,12 +80,24 @@ class SyncViewModel(
 
         uiState = uiState.copy(isSyncing = true, mensaje = "Iniciando sincronización...")
         viewModelScope.launch {
+            if (!authRepository.asegurarToken()) {
+                uiState = uiState.copy(
+                    isSyncing = false,
+                    mensaje = "No se pudo renovar la sesión. Verifica la conexión e inicia sesión."
+                )
+                return@launch
+            }
+
             SyncWorker.enqueueSyncWork(context)
+            val encolados = syncRepository.encolarCatalogoCompleto()
             val exitoCola = syncRepository.sincronizarColaPendientes()
             val exitoDescarga = syncRepository.descargarDatosRemotos()
 
             uiState = if (exitoCola && exitoDescarga) {
-                uiState.copy(isSyncing = false, mensaje = "Sincronización completada con éxito.")
+                uiState.copy(
+                    isSyncing = false,
+                    mensaje = "Sincronización completada. Productos enviados: $encolados."
+                )
             } else {
                 uiState.copy(isSyncing = false, mensaje = "Error o sincronización parcial en segundo plano.")
             }

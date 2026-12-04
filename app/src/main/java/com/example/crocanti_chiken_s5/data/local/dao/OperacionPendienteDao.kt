@@ -41,4 +41,7 @@ interface OperacionPendienteDao {
 
     @Query("SELECT COUNT(*) FROM operaciones_pendientes WHERE estadoSync IN ('PENDIENTE', 'ERROR')")
     fun contarPendientesFlow(): Flow<Int>
+
+    @Query("UPDATE operaciones_pendientes SET estadoSync = 'PENDIENTE' WHERE estadoSync = 'ENVIANDO'")
+    suspend fun reiniciarOperacionesEnviando()
 }

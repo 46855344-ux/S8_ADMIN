@@ -61,6 +61,19 @@ Los permisos se validan en el backend; la UI solo los refleja.
 - Analítica del día: ventas, ticket, productos y tiempos.
 - Sincronización con estados `PENDIENTE`, `ENVIANDO`, `SINCRONIZADO` y `ERROR`.
 
+### Producción sin conexión
+
+La pantalla `ProduccionScreen` funciona sin red:
+
+1. La última respuesta de `GET /api/produccion/sugerida` se guarda en Room
+   (`produccion_cache`).
+2. Si no hay conexión, se muestra esa copia y un aviso de modo offline.
+3. Al guardar `preparado` y `merma`, la operación se encola en
+   `produccion_pendientes` y se actualiza la caché local.
+4. Al volver la red, la cola se reintenta contra
+   `POST /api/produccion/preparado`.
+5. Los roles `dueño` y `cocina` pueden entrar a producción.
+
 ## Requisitos
 
 - Android Studio reciente.

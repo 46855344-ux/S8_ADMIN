@@ -9,6 +9,8 @@ data class Usuario(
     val id: Int = 0,
     val nombre: String,
     val correo: String,
+    // Hash PBKDF2 de la contraseña local. Nunca se guarda la clave en claro.
     val clave: String,
-    val rol: String  // "administrador"
+    val rol: String,  // "administrador"
+    val idRemoto: Int? = null
 )

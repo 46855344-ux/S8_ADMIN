@@ -48,6 +48,7 @@ fun ListaProductosScreen(
 
     var categoriaSeleccionada by rememberSaveable { mutableStateOf("Todos") }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var filtroVisibilidad by rememberSaveable { mutableStateOf("Todos") }
     var productoAEliminar by remember { mutableStateOf<Producto?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -62,11 +63,16 @@ fun ListaProductosScreen(
         }
     }
 
-    val productosFiltrados = remember(uiState.productos, searchQuery) {
+    val productosFiltrados = remember(uiState.productos, searchQuery, filtroVisibilidad) {
+        val porVisibilidad = when (filtroVisibilidad) {
+            "Disponibles" -> uiState.productos.filter { it.disponible }
+            "Ocultos" -> uiState.productos.filter { !it.disponible }
+            else -> uiState.productos
+        }
         if (searchQuery.isBlank()) {
-            uiState.productos
+            porVisibilidad
         } else {
-            uiState.productos.filter { producto ->
+            porVisibilidad.filter { producto ->
                 producto.nombre.contains(searchQuery, ignoreCase = true) ||
                         producto.descripcion.contains(searchQuery, ignoreCase = true) ||
                         producto.categoria.contains(searchQuery, ignoreCase = true)
@@ -174,6 +180,29 @@ fun ListaProductosScreen(
                     }
                 }
 
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val filtrosVisibilidad = listOf("Todos", "Disponibles", "Ocultos")
+                    items(items = filtrosVisibilidad, key = { "vis-$it" }) { filtro ->
+                        val cantidad = when (filtro) {
+                            "Disponibles" -> uiState.productos.count { it.disponible }
+                            "Ocultos" -> uiState.productos.count { !it.disponible }
+                            else -> uiState.productos.size
+                        }
+                        FilterChip(
+                            selected = filtroVisibilidad == filtro,
+                            onClick = { filtroVisibilidad = filtro },
+                            label = { Text("$filtro ($cantidad)", fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+                            )
+                        )
+                    }
+                }
+
                 // Contador de productos
                 Row(
                     modifier = Modifier
@@ -183,7 +212,7 @@ fun ListaProductosScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${productosFiltrados.size} producto(s) en la base de datos local",
+                        text = "${productosFiltrados.size} de ${uiState.productos.size} producto(s) en Room",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Medium
@@ -221,14 +250,26 @@ fun ListaProductosScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = "No hay productos descargados.",
+                                text = when {
+                                    searchQuery.isNotBlank() -> "No se encontraron productos"
+                                    filtroVisibilidad == "Ocultos" -> "No hay productos ocultos"
+                                    filtroVisibilidad == "Disponibles" -> "No hay productos disponibles"
+                                    else -> "No hay productos descargados"
+                                },
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Conéctate a internet para sincronizar con el servidor o crea un producto nuevo.",
+                                text = when {
+                                    searchQuery.isNotBlank() ->
+                                        "Prueba con otro nombre, categoría o cambia el filtro de visibilidad."
+                                    filtroVisibilidad == "Ocultos" ->
+                                        "Todos los productos del catálogo están visibles para los clientes."
+                                    else ->
+                                        "Conéctate a internet para sincronizar con el servidor o crea un producto nuevo."
+                                },
                                 textAlign = TextAlign.Center,
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant

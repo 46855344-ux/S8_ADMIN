@@ -9,7 +9,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.crocanti_chiken_s5.data.local.AppDatabase
-import com.example.crocanti_chiken_s5.data.remote.RetrofitClient
+import com.example.crocanti_chiken_s5.data.local.session.SessionManager
+import com.example.crocanti_chiken_s5.data.remote.RetrofitAdmin
 import com.example.crocanti_chiken_s5.data.repository.SyncRepository
 
 class SyncWorker(
@@ -18,19 +19,24 @@ class SyncWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        val database = AppDatabase.getDB(applicationContext)
-        val apiService = RetrofitClient.apiService
-        val syncRepository = SyncRepository(database, apiService)
-
         return try {
-            val exitoCola = syncRepository.sincronizarColaPendientes()
-            val exitoDescarga = syncRepository.descargarDatosRemotos()
+            val database = AppDatabase.getDB(applicationContext)
+            val apiService = RetrofitAdmin.apiService
+            val syncRepository = SyncRepository(database, apiService)
+            val sessionManager = SessionManager(applicationContext)
+            val rol = sessionManager.obtenerRol().orEmpty().lowercase()
+            val esDueno = rol in setOf("administrador", "admin", "dueno", "dueño")
 
-            if (exitoCola && exitoDescarga) {
-                Result.success()
-            } else {
-                Result.retry()
+            // Solo el dueño modifica el catálogo. Cajero y cocina descargan
+            // datos, pero no deben enviar operaciones de productos.
+            if (esDueno) {
+                syncRepository.encolarCatalogoCompleto()
+                syncRepository.sincronizarColaPendientes()
             }
+            syncRepository.descargarDatosRemotos()
+
+            // Retornamos success para evitar bucles infinitos de reintentos por parte de WorkManager
+            Result.success()
         } catch (e: Exception) {
             e.printStackTrace()
             Result.retry()

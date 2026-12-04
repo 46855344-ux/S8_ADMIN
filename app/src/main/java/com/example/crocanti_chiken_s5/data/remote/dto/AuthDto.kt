@@ -12,3 +12,19 @@ data class LoginResponseDto(
     val correo: String,
     val rol: String
 )
+
+data class RegisterRequestDto(
+    val nombre: String,
+    val correo: String,
+    val clave: String,
+    val rol: String,
+    val codigoInvitacion: String? = null
+)
+
+data class RegisterResponseDto(
+    val token: String,
+    val id: Int,
+    val nombre: String,
+    val correo: String,
+    val rol: String
+)
